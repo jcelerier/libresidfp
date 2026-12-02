@@ -43,7 +43,11 @@ public:
     void setLevel(int level)
     {
         m_mask = (1u << level) - 1;
-        m_middle = 1 << (level - 1);
+        // Level 0 is exact silence: no midpoint to centre an empty range on,
+        // and no high-pass memory left to decay as a constant offset.
+        m_middle = level > 0 ? 1 << (level - 1) : 0;
+        if (level == 0)
+            m_hpnoise = 0;
     }
 
     inline int32_t output() const
